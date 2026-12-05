@@ -2673,7 +2673,7 @@ GameObject:
   - component: {fileID: 9187648382679645914}
   - component: {fileID: 8487224497518748765}
   - component: {fileID: 6972484873741088225}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Plane (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7276,7 +7276,7 @@ GameObject:
   - component: {fileID: 5750915628638937812}
   - component: {fileID: 5219741547324380842}
   - component: {fileID: 2179185393598449152}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Plane
   m_TagString: Untagged
   m_Icon: {fileID: 0}

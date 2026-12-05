@@ -1504,7 +1504,7 @@ GameObject:
   - component: {fileID: 3216865665168856048}
   - component: {fileID: 5498261347894683905}
   - component: {fileID: 1403766922572655320}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Plane
   m_TagString: Untagged
   m_Icon: {fileID: 0}

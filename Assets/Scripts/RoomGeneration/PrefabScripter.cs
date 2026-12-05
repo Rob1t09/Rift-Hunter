@@ -8,19 +8,39 @@ using UnityEngine;
 public static class RoomPrefabSetup
 {
     // ---------- Settings ----------
-    private const string RoomsFolder = "Assets/Prefabs/Rooms"; //prefaby mistnosti
-    private const string CellsName = "Grid Cells";             //rodic se znackami bunek
-    private const string SlotsName = "Door Area";              //rodic se sloty (pruchody)
-    private const string ClosedWallName = "Block Wall";        //zed ve slotu
-    private const string DoorwayName = "Hallway";              //pruchod ve slotu
+    private const string RoomsFolder = "Assets/Prefabs/Rooms";          //prefaby mistnosti
+    private const string CellsName = "Grid Cells";                      //rodic se znackami bunek
+    private const string SlotsName = "Door Area";                       //rodic se sloty (pruchody)
+    private const string ClosedWallName = "Block Wall";                 //zed ve slotu
+    private const string DoorwayName = "Hallway";                       //pruchod ve slotu
+    private const string MatFolder = "Assets/Materials/WallCutout.mat"; //slozka s materialy
+    private const string LayerName = "Obstacles";                       //vrstva pro zdi a dvere
     // ------------------------------
 
     private static int warnings; //pocet varovani
+    private static Material wallMaterial; //material pro zdi
+    private static int changedRenderers; //pocet zmenenych rendereru
 
     [MenuItem("Tools/Rooms/Nastavit prefaby")]
     public static void SetupAll()
     {
         warnings = 0;
+
+        wallMaterial = AssetDatabase.LoadAssetAtPath<Material>(MatFolder);
+        if (wallMaterial == null)
+        {
+            Debug.LogError("Chyba: nenašel se materiál pro zdi: " + MatFolder);
+            return;
+        }
+
+        changedRenderers = 0;
+
+        if (LayerMask.NameToLayer(LayerName) < 0)
+        {
+            Debug.LogError("Chyba: vrstva '" + LayerName + "' neexistuje.");
+            return;
+        }
+
         int processed = 0;
 
         //projede celou slozku prefabu (RoomsFolder)
@@ -57,7 +77,8 @@ public static class RoomPrefabSetup
 
         AssetDatabase.SaveAssets();
         Debug.Log("Nastavení prefabù hotovo. Zpracováno: " + processed +
-                  " z " + ids.Length + ", varování: " + warnings);
+                  " z " + ids.Length + ", varování: " + warnings +
+                  ", zmìnìno rendererù: " + changedRenderers);
     }
 
     // Upraví jeden prefab. Vrací true, pokud to byla místnost a má se uložit.
@@ -141,10 +162,34 @@ public static class RoomPrefabSetup
             }
         }
 
+        ApplyWallMaterial(prefabRoot);
+
+
         //vypocita promeny
         room.Fill();
 
         return true;
+    }
+
+    private static void ApplyWallMaterial(GameObject prefabRoot)
+    {
+        int wallLayer = LayerMask.NameToLayer(LayerName);
+        Renderer[] renderers = prefabRoot.GetComponentsInChildren<Renderer>(true);
+
+        foreach (Renderer renderer in renderers)
+        {
+            if (renderer.gameObject.layer != wallLayer) continue;
+
+            //renderer muze mit vic slotu na material, vsechny nastavime
+            Material[] mats = renderer.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                mats[i] = wallMaterial;
+            }
+            renderer.sharedMaterials = mats; //musime priradit zpatky, jinak se zmena neulozi
+
+            changedRenderers++;
+        }
     }
 
     private static void Warn(string message)
