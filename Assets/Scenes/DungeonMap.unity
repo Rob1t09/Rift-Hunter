@@ -1118,6 +1118,7 @@ MonoBehaviour:
   - {fileID: 1354632622004217342, guid: b584c9d003a1df743b8a7c7d5e7352c3, type: 3}
   - {fileID: 7262819160113249342, guid: fde0ca1a5af01de4ead61186aeee9c2c, type: 3}
   - {fileID: 6384189841972877517, guid: 6af97f11e1a600e4fba35a9870e5bd8d, type: 3}
+  controller: {fileID: 0}
 --- !u!4 &1598433394
 Transform:
   m_ObjectHideFlags: 0

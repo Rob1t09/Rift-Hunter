@@ -17,13 +17,23 @@ public class ThirdPersonCamera : MonoBehaviour
     public float maxZoom = 2f;
 
 
+    //ID promìnných v shaderu
+    static readonly int playerScreenPosID = Shader.PropertyToID("_PlayerScreenPos");
+    static readonly int playerDepthID = Shader.PropertyToID("_PlayerDepth");
+
+    Camera cam;
+
+
     //všechno, co je právì skryté
     readonly List<Renderer> hidden = new List<Renderer>();
 
     private void Awake()
     {
         zoomAction = InputSystem.actions.FindAction("Scroll");
+
+        cam = GetComponent<Camera>();
     }
+
 
     private void LateUpdate()
     {
@@ -39,39 +49,18 @@ public class ThirdPersonCamera : MonoBehaviour
 
 
 
-        
-        
+
+
         //focus = kam komera kouká 
         Vector3 focus = target.position + Vector3.up;
         //kamera
         transform.position = focus + offset * zoom;
         transform.LookAt(focus);
 
-        //vrátit vše, co bylo skryté v minulém snímku
-        //projede list schovaných objektù a znovu je zobrazí a pak smaže objekty ze seznamu
-        foreach (Renderer r in hidden)
-        {
-            if (r != null)
-            {
-                r.enabled = true;
-            }
-        }
-        hidden.Clear();
 
-        //najít všechny pøekážky mezi hráèem a kamerou
-        Vector3 toCamera = transform.position - focus;
-        //normalized = jen smìr, magnitude = jen délka
-        RaycastHit[] hits = Physics.RaycastAll(focus, toCamera.normalized, toCamera.magnitude, obstacleMask);
-
-        //skrýt je a zapamatovat si je
-        foreach (RaycastHit hit in hits)
-        {
-            Renderer r = hit.collider.GetComponent<Renderer>();
-            if (r != null)
-            {
-                r.enabled = false;
-                hidden.Add(r);
-            }
-        }
+        //x, y = pozice hráèe na obrazovce (0-1), z = vzdálenost od kamery
+        Vector3 viewport = cam.WorldToViewportPoint(focus);
+        Shader.SetGlobalVector(playerScreenPosID, new Vector4(viewport.x, viewport.y, 0f, 0f));
+        Shader.SetGlobalFloat(playerDepthID, viewport.z);
     }
 }
