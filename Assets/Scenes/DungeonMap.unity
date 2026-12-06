@@ -400,12 +400,10 @@ MonoBehaviour:
   target: {fileID: 388087181}
   offset: {x: 0, y: 5, z: -8}
   zoom: 1
-  obstacleMask:
-    serializedVersion: 2
-    m_Bits: 64
   zoomStep: 0.1
   minZoom: 0.5
   maxZoom: 2
+  rotateSpeed: 0.2
 --- !u!1 &388087180
 GameObject:
   m_ObjectHideFlags: 0

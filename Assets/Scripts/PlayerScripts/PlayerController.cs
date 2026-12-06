@@ -25,6 +25,7 @@ public class PlayerController : MonoBehaviour
     InputAction moveAction;
     InputAction dodgeAction;
     PlayerCombat combat;
+    Transform camTransform;
 
     void Awake()
     {
@@ -32,6 +33,7 @@ public class PlayerController : MonoBehaviour
         moveAction = InputSystem.actions.FindAction("Move");
         dodgeAction = InputSystem.actions.FindAction("Dodge");
         combat = GetComponent<PlayerCombat>();
+        camTransform = Camera.main.transform;
     }
 
     void Update()
@@ -89,15 +91,27 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        //zmena otocení podle kamery
+        Vector3 camForward = camTransform.forward;
+        camForward.y = 0f;
+        camForward.Normalize();
+
+        Vector3 camRight = camTransform.right;
+        camRight.y = 0f;
+        camRight.Normalize();
+
+        Vector3 moveDir = camForward * input.y + camRight * input.x;
+
+
         //chùze
-        Vector3 move = new Vector3(input.x, YSpeed, input.y);
+        Vector3 move = moveDir;
+        move.y = YSpeed;
         controller.Move(move * Time.deltaTime);
 
         //otáèení
-        Vector3 targetDirection = new Vector3(input.x, 0f, input.y);
-        if (targetDirection.sqrMagnitude > 0.01f)
+        if (moveDir.sqrMagnitude > 0.01f)
         {
-            Quaternion cil = Quaternion.LookRotation(targetDirection);
+            Quaternion cil = Quaternion.LookRotation(moveDir);
             transform.rotation = Quaternion.Slerp(transform.rotation, cil, rotationSpeed * Time.deltaTime);
         }
     }

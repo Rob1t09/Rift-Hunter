@@ -4,10 +4,11 @@ Shader "RiftHunter/WallCutout"
     {
         _BaseMap ("Base Map", 2D) = "white" {}
         _BaseColor ("Base Color", Color) = (1, 1, 1, 1)
-        _Radius ("Circle Radius (fraction of screen height)", Range(0.01, 1)) = 0.20
+        _Radius ("Circle Radius (fraction of screen height)", Range(0.01, 1)) = 0.15
         _Softness ("Edge Softness", Range(0.01, 1)) = 0.4
         _InnerAlpha ("Alpha In Circle", Range(0, 1)) = 0.5
         _Margin ("Depth Margin", Float) = 1
+        _ConeSpread ("Cone Spread (screen height per unit of depth)", Range(0, 0.2)) = 0.02
     }
 
     SubShader
@@ -43,6 +44,7 @@ Shader "RiftHunter/WallCutout"
                 float _Softness;
                 float _InnerAlpha;
                 float _Margin;
+                float _ConeSpread;
             CBUFFER_END
 
             // globální, nastavuje skript kamery (Shader.SetGlobal...)
@@ -103,8 +105,12 @@ Shader "RiftHunter/WallCutout"
                 delta.x *= _ScreenParams.x / _ScreenParams.y;
                 float dist = length(delta);
 
+                // kužel: čím blíž ke kameře než hráč, tím větší kruh
+                float depthDiff = max(0.0, _PlayerDepth - IN.eyeDepth);
+                float radius = min(_Radius + _ConeSpread * depthDiff, 1.0);
+
                 // 0 uprostřed kruhu, 1 mimo něj
-                float t = smoothstep(_Radius * (1.0 - _Softness), _Radius, dist);
+                float t = smoothstep(radius * (1.0 - _Softness), radius, dist);
                 float alpha = lerp(_InnerAlpha, 1.0, t);
 
                 // výřez jen u povrchů, které jsou blíž ke kameře než hráč
@@ -157,6 +163,7 @@ Shader "RiftHunter/WallCutout"
                 float _Softness;
                 float _InnerAlpha;
                 float _Margin;
+                float _ConeSpread;
             CBUFFER_END
 
             float3 _LightDirection;
