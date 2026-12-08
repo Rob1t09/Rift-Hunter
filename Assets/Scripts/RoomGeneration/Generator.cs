@@ -1,3 +1,4 @@
+using Unity.AI.Navigation;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -24,25 +25,35 @@ public class Generator : MonoBehaviour
     private List<Room> normalRoomList = new List<Room>();
     private HashSet<Room> usedRoomList = new HashSet<Room>();
 
-    public CharacterController controller;
+    private CharacterController controller;
+    private NavMeshSurface navMeshSurface;
+
+    public Transform enemiesParent;
+    private int difficulty;
+    private Health playerHealth;
 
 
     private void Awake()
     {
         if (RunSettings.CurrentLocation == null)
         {
-            Debug.LogWarning("CurrentLocation is null. Using default room set.");
+            Debug.LogWarning("CurrentLocation is null. Using default room set and difficulty 1");
             size = 4;
             rooms = tempRooms;
+            difficulty = 1;
         }
         else
         {
             size = RunSettings.CurrentLocation.GridSize;
             rooms = RunSettings.CurrentLocation.RoomSet.Rooms;
+            difficulty = RunSettings.SelectedDifficulty;
         }
 
         //pathValue = Random.Range(size, Mathf.FloorToInt(size*2.5f));
         controller = Player.GetComponent<CharacterController>();
+        navMeshSurface = GetComponent<NavMeshSurface>();
+        playerHealth = Player.GetComponent<Health>();
+        playerHealth.OnDeath += HandlePlayerDeath;
 
         generatorGrid = new int[size, size];
 
@@ -95,7 +106,9 @@ public class Generator : MonoBehaviour
 
             MovePlayer();
 
-
+            Debug.Log("Generování se podaøilo po " + (i + 1) + " pokusech.");
+            BuildNavMesh();
+            SpawnEnemies();
             return;
         }
 
@@ -262,6 +275,16 @@ public class Generator : MonoBehaviour
 
 
 
+
+    private void BuildNavMesh()
+    {
+        if (navMeshSurface == null)
+        {
+            Debug.LogError("NavMeshSurface is not assigned.");
+            return;
+        }
+        navMeshSurface.BuildNavMesh();
+    }
     private void MovePlayer()
     {
         if (startInstance == null)
@@ -344,7 +367,6 @@ public class Generator : MonoBehaviour
             directions1.Add(i*90);
         }
         List<int> directions2 = new List<int>(directions1).OrderBy(r => Random.value).ToList();
-        //Debug.Log(directions2[0]);
         return directions2;
     }
 
@@ -356,9 +378,36 @@ public class Generator : MonoBehaviour
         return new Vector2(rotated.x, rotated.z);
     }
 
+    public void SpawnEnemies()
+    {
+        SpawnPoint[] spawnPoints = transform.GetComponentsInChildren<SpawnPoint>();
+        foreach (SpawnPoint spawnPoint in spawnPoints)
+        {
+            spawnPoint.Spawn(enemiesParent, difficulty);
+        }
+    }
+
+    private void HandlePlayerDeath()
+    {
+        MovePlayer();
+        playerHealth.Revive();
+    }
+
+    private void OnDestroy()
+    {
+        if (playerHealth != null) playerHealth.OnDeath -= HandlePlayerDeath;
+    }
+
+
+
+
+
+
+
+
     private void Restart()
     {
-        Debug.Log("restartuje se cesta");
+        //Debug.Log("restartuje se cesta");
 
 
         System.Array.Clear(generatorGrid, 0, generatorGrid.Length);

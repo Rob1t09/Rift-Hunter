@@ -403,6 +403,8 @@ MonoBehaviour:
   zoomStep: 0.1
   minZoom: 0.5
   maxZoom: 2
+  minPitch: -10
+  maxPitch: 40
   rotateSpeed: 0.2
 --- !u!1 &388087180
 GameObject:
@@ -416,6 +418,7 @@ GameObject:
   - component: {fileID: 388087183}
   - component: {fileID: 388087182}
   - component: {fileID: 388087184}
+  - component: {fileID: 388087185}
   m_Layer: 3
   m_Name: Player
   m_TagString: Player
@@ -514,6 +517,20 @@ MonoBehaviour:
   enemyLayer:
     serializedVersion: 2
     m_Bits: 128
+--- !u!114 &388087185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 388087180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97e0af14956076042aaa0e3a05fd05cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Health
+  maxHealth: 100
+  destroyOnDeath: 0
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -723,6 +740,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 1000
+  destroyOnDeath: 1
 --- !u!136 &643317476
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -851,6 +869,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 1000
+  destroyOnDeath: 1
 --- !u!136 &669204943
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -1070,6 +1089,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1142587658}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1283273858
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1283273859}
+  m_Layer: 0
+  m_Name: Enemies
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1283273859
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1283273858}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1598433392
 GameObject:
   m_ObjectHideFlags: 0
@@ -1080,6 +1130,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1598433394}
   - component: {fileID: 1598433393}
+  - component: {fileID: 1598433395}
   m_Layer: 0
   m_Name: Generator
   m_TagString: Untagged
@@ -1116,7 +1167,7 @@ MonoBehaviour:
   - {fileID: 1354632622004217342, guid: b584c9d003a1df743b8a7c7d5e7352c3, type: 3}
   - {fileID: 7262819160113249342, guid: fde0ca1a5af01de4ead61186aeee9c2c, type: 3}
   - {fileID: 6384189841972877517, guid: 6af97f11e1a600e4fba35a9870e5bd8d, type: 3}
-  controller: {fileID: 0}
+  enemiesParent: {fileID: 1283273859}
 --- !u!4 &1598433394
 Transform:
   m_ObjectHideFlags: 0
@@ -1132,6 +1183,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1598433395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1598433392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a5ac11cc976e418e8d13136b07e1f52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshSurface
+  m_SerializedVersion: 0
+  m_AgentTypeID: 0
+  m_CollectObjects: 2
+  m_Size: {x: 10, y: 10, z: 10}
+  m_Center: {x: 0, y: 2, z: 0}
+  m_LayerMask:
+    serializedVersion: 2
+    m_Bits: 65
+  m_UseGeometry: 0
+  m_DefaultArea: 0
+  m_GenerateLinks: 0
+  m_IgnoreNavMeshAgent: 1
+  m_IgnoreNavMeshObstacle: 1
+  m_OverrideTileSize: 0
+  m_TileSize: 256
+  m_OverrideVoxelSize: 0
+  m_VoxelSize: 0.16666667
+  m_MinRegionArea: 2
+  m_NavMeshData: {fileID: 0}
+  m_BuildHeightMesh: 0
 --- !u!1001 &3205359695039297179
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1140,6 +1223,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 479134873}
     m_Modifications:
+    - target: {fileID: 594505492125711578, guid: f95fc0114534c4c4aafd1dd1e8b8da68, type: 3}
+      propertyPath: m_Center.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6631507078960607693, guid: f95fc0114534c4c4aafd1dd1e8b8da68, type: 3}
       propertyPath: m_Name
       value: Dmg Dummy
@@ -1199,3 +1286,4 @@ SceneRoots:
   - {fileID: 832575519}
   - {fileID: 479134873}
   - {fileID: 1598433394}
+  - {fileID: 1283273859}
