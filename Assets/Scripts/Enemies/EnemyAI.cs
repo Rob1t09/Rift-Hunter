@@ -20,11 +20,16 @@ public class EnemyAI : MonoBehaviour
     public float moveSpeed = 3f;
     public float dmg = 10f;
     public float attackCooldown = 1f;
+    public float manaReward = 1f;
     public float value = 1f;
+
+    private float corruptionChance = 0.05f;
+    private bool isCorrupted = false;
 
     //Difficulty Settings - scaling podle difficulty (chci aby vsichni meli stejny)
     private float hpGrowth = 1.3f;
     private float dmgGrowth = 1.2f;
+    private float manaDrainPS = 2f;
 
 
     private float stateCooldown = 0.2f;
@@ -36,10 +41,12 @@ public class EnemyAI : MonoBehaviour
     private float baseHealth;
     private float baseDmg;
 
+
     private Health enemyHealth;
 
     public Transform Player;
     private Health playerHealth;
+    private ManaSystem playerMana;
     NavMeshAgent agent;
 
     private void Awake()
@@ -47,13 +54,22 @@ public class EnemyAI : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         Player = GameObject.FindGameObjectWithTag("Player").transform;
         playerHealth = Player.GetComponent<Health>();
+        playerMana = Player.GetComponent<ManaSystem>();
         enemyHealth = GetComponent<Health>();
         agent.speed = moveSpeed;
 
         baseHealth = GetComponent<Health>().maxHealth;
         baseDmg = dmg;
 
+        if (Random.value < corruptionChance)
+        {
+            isCorrupted = true;
+            ApplyCorruptedLook();
+        }
 
+
+
+        enemyHealth.OnDeath += GiveMana;
     }
     private void Update()
     {
@@ -111,15 +127,60 @@ public class EnemyAI : MonoBehaviour
             {
                 playerHealth.TakeDamage(dmg);
                 attackTimer = attackCooldown;
+                if (isCorrupted)
+                {
+                    playerMana.DrainMana(attackCooldown * manaDrainPS);
+                }
             }
         }
 
     }
 
+    private void GiveMana()
+    {
+        if (isCorrupted)
+        {
+            playerMana.AddMana(manaReward * 5);
+        }
+        else
+        {
+            playerMana.AddMana(manaReward);
+        }
+    }
+
+    private void ApplyCorruptedLook()
+    {
+        Renderer[] renderers = GetComponentsInChildren<Renderer>();
+        foreach (Renderer renderer in renderers)
+        {
+            Material[] materials = renderer.materials;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                materials[i].HasProperty("_BaseColor");
+                materials[i].color *= new Color(0.4f, 0.7f, 1f); // modra/cyan
+                materials[i].EnableKeyword("_EMISSION");
+                materials[i].SetColor("_EmissionColor", new Color(0f, 2f, 3f)); //zariva cyan
+            }
+            renderer.materials = materials;
+        }
+    }
+
     public void Init(int difficulty)
     {
-        enemyHealth.SetMaxHealth(Mathf.RoundToInt(baseHealth * Mathf.Pow(hpGrowth, difficulty - 1)));
-        dmg = Mathf.RoundToInt(baseDmg * Mathf.Pow(dmgGrowth, difficulty - 1));
+        if (isCorrupted)
+        {
+            //o jednu difficulty vic obtizny kdyz corrupted
+
+            enemyHealth.SetMaxHealth(Mathf.RoundToInt(baseHealth * Mathf.Pow(hpGrowth, difficulty)));
+            dmg = Mathf.RoundToInt(baseDmg * Mathf.Pow(dmgGrowth, difficulty));
+        }
+        else
+        {
+            //zde -1 aby prvni level mel base staty a ne hned scaling
+
+            enemyHealth.SetMaxHealth(Mathf.RoundToInt(baseHealth * Mathf.Pow(hpGrowth, difficulty - 1)));
+            dmg = Mathf.RoundToInt(baseDmg * Mathf.Pow(dmgGrowth, difficulty - 1));
+        }
     }
 
 

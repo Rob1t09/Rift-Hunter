@@ -4,11 +4,15 @@ using UnityEngine;
 public class Health : MonoBehaviour
 {
     public float maxHealth = 100f;
-    float currentHealth;
+    [SerializeField] private float currentHealth;
     public event Action OnDeath;
     public bool destroyOnDeath = true;
     private bool isDead = false;
     public bool IsDead => isDead;
+
+    public event Action OnHealthChanged;
+    public float CurrentHealth => currentHealth;
+    public float MaxHealth => maxHealth;
 
     void Awake()
     {
@@ -30,23 +34,21 @@ public class Health : MonoBehaviour
             {
                 Destroy(gameObject);
             }
-            else
-            {
-                
-            }
-            
         }
+        OnHealthChanged?.Invoke();
     }
 
     public void SetMaxHealth(float value)
     {
         maxHealth = value;
         currentHealth = maxHealth;
+        OnHealthChanged?.Invoke();
     }
 
     public void Revive()
     {
         isDead = false;
         currentHealth = maxHealth;
+        OnHealthChanged?.Invoke();
     }
 }
