@@ -23,6 +23,13 @@ public class EnemyAI : MonoBehaviour
     public float manaReward = 1f;
     public float value = 1f;
 
+    [Header("Detection")]
+    [SerializeField] private LayerMask obstacleMask; 
+    private float hearingRange = 10f;
+    private float memoryTime = 3f; //sec
+    private float detectInterval = 0.2f;
+    private float seeRange;
+
     private float corruptionChance = 0.05f;
     private bool isCorrupted = false;
 
@@ -36,18 +43,21 @@ public class EnemyAI : MonoBehaviour
 
     private float stateTimer = 0f;
     private float attackTimer = 0f;
+    private float detectTimer;
+    private float timeSinceSeen;
 
     //radsi jsem pridal base staty kdybych pustil init vicekrat
     private float baseHealth;
     private float baseDmg;
 
-
+    private bool playerDetected;
     private Health enemyHealth;
 
     public Transform Player;
     private Health playerHealth;
     private ManaSystem playerMana;
     NavMeshAgent agent;
+    private NavMeshPath path;
 
     private void Awake()
     {
@@ -57,6 +67,8 @@ public class EnemyAI : MonoBehaviour
         playerMana = Player.GetComponent<ManaSystem>();
         enemyHealth = GetComponent<Health>();
         agent.speed = moveSpeed;
+        path = new NavMeshPath();
+        detectTimer = Random.Range(0f, detectInterval); //at se nedeje vse najednou
 
         baseHealth = GetComponent<Health>().maxHealth;
         baseDmg = dmg;
@@ -88,22 +100,49 @@ public class EnemyAI : MonoBehaviour
         Vector3 playerPos = new Vector3(Player.position.x, 0, Player.position.z);
         float distance = Vector3.Distance(selfPos, playerPos);
 
-        //nastaveni stavu
-        if (distance < agroRange)
+        //detekovani v intervalech, aby se nevolalo kazdy frame
+        detectTimer -= Time.deltaTime;
+        if (detectTimer <= 0f)
         {
-            enemyState = State.Chase;
-        }
+            detectTimer = detectInterval;
 
-        if (distance > loseRange)
+            if (enemyState == State.Idle)
+            {
+                seeRange = agroRange;
+            }
+            else
+            {
+                seeRange = loseRange;
+            }
+
+            playerDetected = (distance < seeRange && CanSeePlayer()) || (distance < hearingRange && CanHearPlayer());
+
+            if (playerDetected) timeSinceSeen = 0f;
+        }
+        timeSinceSeen += Time.deltaTime;
+
+
+        // nastaveni stavu
+        if (enemyState == State.Idle)
+        {
+            if (playerDetected) enemyState = State.Chase;
+        }
+        else if (distance > loseRange || timeSinceSeen > memoryTime)
         {
             enemyState = State.Idle;
         }
 
-        if (distance < attackRange)
+        if (enemyState != State.Idle)
         {
-            enemyState = State.Attack;
+            if (distance < attackRange)
+            {
+                enemyState = State.Attack;
+            }
+            else
+            {
+                enemyState = State.Chase;
+            }
         }
-
 
 
 
@@ -134,6 +173,30 @@ public class EnemyAI : MonoBehaviour
             }
         }
 
+    }
+
+
+    private bool CanSeePlayer()
+    {
+        Vector3 eye = transform.position + Vector3.up * 1.5f;
+        Vector3 target = Player.position + Vector3.up * 1f;
+        bool visible = !Physics.Linecast(eye, target, obstacleMask);
+        Debug.DrawLine(eye, target, visible ? Color.green : Color.red, detectInterval);
+        return visible;
+    }
+
+    private bool CanHearPlayer()
+    {
+        //najde cestu, najde v ni rohy, secte vzdalenost cesty spocitanim vzdalenosti mezi rohama
+        if (!agent.CalculatePath(Player.position, path)) return false;
+
+        Vector3[] corners = path.corners;
+        float length = 0f;
+        for (int i = 1; i < corners.Length; i++)
+        {
+            length += Vector3.Distance(corners[i - 1], corners[i]);
+        }
+        return length <= hearingRange;
     }
 
     private void GiveMana()
