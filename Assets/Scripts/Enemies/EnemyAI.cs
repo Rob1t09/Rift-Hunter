@@ -31,12 +31,12 @@ public class EnemyAI : MonoBehaviour
     private float seeRange;
 
     private float corruptionChance = 0.05f;
-    private bool isCorrupted = false;
+    protected bool isCorrupted = false;
 
     //Difficulty Settings - scaling podle difficulty (chci aby vsichni meli stejny)
     private float hpGrowth = 1.3f;
     private float dmgGrowth = 1.2f;
-    private float manaDrainPS = 2f;
+    protected float manaDrainPS = 2f;
 
 
     private float stateCooldown = 0.2f;
@@ -54,9 +54,9 @@ public class EnemyAI : MonoBehaviour
     private Health enemyHealth;
 
     public Transform Player;
-    private Health playerHealth;
-    private ManaSystem playerMana;
-    NavMeshAgent agent;
+    protected Health playerHealth;
+    protected ManaSystem playerMana;
+    protected NavMeshAgent agent;
     private NavMeshPath path;
 
     private void Awake()
@@ -134,7 +134,7 @@ public class EnemyAI : MonoBehaviour
 
         if (enemyState != State.Idle)
         {
-            if (distance < attackRange)
+            if (InAttackRange(distance))
             {
                 enemyState = State.Attack;
             }
@@ -150,38 +150,69 @@ public class EnemyAI : MonoBehaviour
         if (enemyState == State.Idle)
         {
             agent.isStopped = true;
+            agent.updateRotation = true;
         }
 
         if (enemyState == State.Chase && stateTimer <= 0)
         {
             agent.isStopped = false;
+            agent.updateRotation = true;
             agent.SetDestination(Player.position);
             stateTimer = stateCooldown;
         }
 
         if (enemyState == State.Attack)
         {
-            agent.isStopped = true;
-            if (attackTimer <= 0)
-            {
-                playerHealth.TakeDamage(dmg);
-                attackTimer = attackCooldown;
-                if (isCorrupted)
-                {
-                    playerMana.DrainMana(attackCooldown * manaDrainPS);
-                }
-            }
+            HandleAttack(distance);
         }
 
     }
 
+    protected virtual bool InAttackRange(float distance)
+    {
+        return distance < attackRange;
+    }
 
-    private bool CanSeePlayer()
+    protected virtual void HandleAttack(float distance)
+    {
+        agent.isStopped = true;
+        FacePlayer();
+        TryAttack();
+    }
+
+    protected void TryAttack()
+    {
+        if (attackTimer > 0f) return;
+
+        DoAttack();
+        attackTimer = attackCooldown;
+    }
+
+    protected void FacePlayer()
+    {
+        Vector3 dir = Player.position - transform.position;
+        dir.y = 0f;
+        if (dir.sqrMagnitude < 0.01f) return;
+        Quaternion look = Quaternion.LookRotation(dir);
+        transform.rotation = Quaternion.Slerp(transform.rotation, look, 10f * Time.deltaTime);
+    }
+    
+
+    protected virtual void DoAttack()
+    {
+        playerHealth.TakeDamage(dmg);
+        
+        if (isCorrupted)
+        {
+            playerMana.DrainMana(attackCooldown * manaDrainPS);
+        }
+    }
+
+    protected bool CanSeePlayer()
     {
         Vector3 eye = transform.position + Vector3.up * 1.5f;
         Vector3 target = Player.position + Vector3.up * 1f;
         bool visible = !Physics.Linecast(eye, target, obstacleMask);
-        Debug.DrawLine(eye, target, visible ? Color.green : Color.red, detectInterval);
         return visible;
     }
 
@@ -189,6 +220,7 @@ public class EnemyAI : MonoBehaviour
     {
         //najde cestu, najde v ni rohy, secte vzdalenost cesty spocitanim vzdalenosti mezi rohama
         if (!agent.CalculatePath(Player.position, path)) return false;
+        if (path.status != NavMeshPathStatus.PathComplete) return false;
 
         Vector3[] corners = path.corners;
         float length = 0f;

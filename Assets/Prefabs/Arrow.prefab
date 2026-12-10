@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7778930414069682780}
   - component: {fileID: 7733663153065518828}
   - component: {fileID: -6592551633872816895}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Arrow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -95,6 +95,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6d5c573086e8c5438186530376efdfc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Projectile
+  lifetime: 3
 --- !u!1 &8339907827889027106
 GameObject:
   m_ObjectHideFlags: 0
@@ -106,7 +107,7 @@ GameObject:
   - component: {fileID: 7250128151749354333}
   - component: {fileID: 4350231575179300112}
   - component: {fileID: 4061418509632375872}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
