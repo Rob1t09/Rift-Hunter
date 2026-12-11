@@ -19,3 +19,4 @@ MonoBehaviour:
   requiredLocation:
   - {fileID: 11400000, guid: df77f570d5c0c034486f4e255ace19c2, type: 2}
   minDifficulty: 3
+  riftAmount: 4

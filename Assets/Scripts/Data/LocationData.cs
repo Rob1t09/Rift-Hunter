@@ -16,5 +16,7 @@ public class LocationData : ScriptableObject
     public List<LocationData> RequiredLocation => requiredLocation;
     [SerializeField] private int minDifficulty;
     public int MinDifficulty => minDifficulty;
+    [SerializeField] private int riftAmount = 3;
+    public int RiftAmount => riftAmount;
 
 }

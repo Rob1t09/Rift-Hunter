@@ -18,3 +18,4 @@ MonoBehaviour:
   roomSet: {fileID: 11400000, guid: ea1fa97f0704e7f479390930e3ba320f, type: 2}
   requiredLocation: []
   minDifficulty: 1
+  riftAmount: 2
