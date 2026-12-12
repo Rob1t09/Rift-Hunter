@@ -224,6 +224,7 @@ GameObject:
   - component: {fileID: 3768905036758918296}
   - component: {fileID: -5814936160354094302}
   - component: {fileID: 1128822617235095993}
+  - component: {fileID: -8348388787578194270}
   m_Layer: 7
   m_Name: Ranged T3
   m_TagString: Untagged
@@ -301,7 +302,7 @@ MonoBehaviour:
   agroRange: 15
   loseRange: 20
   attackRange: 12
-  moveSpeed: 4
+  moveSpeed: 2.5
   dmg: 18
   attackCooldown: 1.5
   manaReward: 4
@@ -313,6 +314,8 @@ MonoBehaviour:
   projectilePrefab: {fileID: 4559862278494772022, guid: 00887600e44a5db4998407820e35568d, type: 3}
   firePoint: {fileID: 5446168926617777781}
   projectileSpeed: 16
+  kiteRange: 4
+  retreatDistance: 4
 --- !u!195 &1128822617235095993
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -335,6 +338,18 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &-8348388787578194270
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1709496107651795684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3636b2499e48aeb4cb2ce00098f849c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHighlight
 --- !u!1 &2222229256591560303
 GameObject:
   m_ObjectHideFlags: 0

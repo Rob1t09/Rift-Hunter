@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
+
 public class Rift : MonoBehaviour
 {
     public List<EnemyAI> spawnPool = new List<EnemyAI>();
@@ -21,6 +22,7 @@ public class Rift : MonoBehaviour
     private float stateCooldown = 0.2f;
 
     private int difficulty = 1;
+    public static event System.Action OnClose;
 
     enum State
     {
@@ -86,7 +88,7 @@ public class Rift : MonoBehaviour
             child.gameObject.SetActive(false);
         }
         riftState = State.Closed;
-
+        OnClose?.Invoke();
     }
 
     private void SpawnWave(float value)
@@ -130,4 +132,9 @@ public class Rift : MonoBehaviour
         else return false;
     }
 
+    public void Init(CharacterController player, Transform enemiesParent)
+    {
+        this.player = player;
+        this.enemiesParent = enemiesParent;
+    }
 }

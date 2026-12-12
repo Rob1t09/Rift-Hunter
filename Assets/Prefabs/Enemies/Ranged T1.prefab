@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3768905036758918296}
   - component: {fileID: -1088932304989010139}
   - component: {fileID: 1128822617235095993}
+  - component: {fileID: 925172977134379469}
   m_Layer: 7
   m_Name: Ranged T1
   m_TagString: Untagged
@@ -89,7 +90,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RangedEnemyAI
   agroRange: 15
   loseRange: 20
-  attackRange: 10
+  attackRange: 8
   moveSpeed: 3
   dmg: 12
   attackCooldown: 2
@@ -102,6 +103,8 @@ MonoBehaviour:
   projectilePrefab: {fileID: 4559862278494772022, guid: 00887600e44a5db4998407820e35568d, type: 3}
   firePoint: {fileID: 3833298479263824118}
   projectileSpeed: 12
+  kiteRange: 4
+  retreatDistance: 4
 --- !u!195 &1128822617235095993
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -124,6 +127,18 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &925172977134379469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1709496107651795684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3636b2499e48aeb4cb2ce00098f849c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHighlight
 --- !u!1 &2368758725853031239
 GameObject:
   m_ObjectHideFlags: 0

@@ -44,7 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18e63caa2ab5b0349bc17750974374df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnPoint
-  value: 4
+  value: 2
   spawnRadius: 2
   spawnableEnemies:
   - {fileID: 2423652808231486262, guid: 73155c505066abb4c95dcf01258b272c, type: 3}

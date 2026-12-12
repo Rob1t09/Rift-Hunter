@@ -23,7 +23,7 @@ public class Health : MonoBehaviour
     {
         if (isDead) return;
         currentHealth -= damage;
-        Debug.Log($"{name} took damage: {damage}\nCurrent Health: {currentHealth}");
+        //Debug.Log($"{name} took damage: {damage}\nCurrent Health: {currentHealth}");
 
 
         if (currentHealth <= 0)

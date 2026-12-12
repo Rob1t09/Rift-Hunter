@@ -1,10 +1,11 @@
-using Unity.AI.Navigation;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.AI.Navigation;
 using UnityEngine;
 
 public class Generator : MonoBehaviour
 {
+    [Header("General")]
     public Transform Player;
     private Room startInstance;
     public int size = 4;
@@ -28,9 +29,16 @@ public class Generator : MonoBehaviour
     private CharacterController controller;
     private NavMeshSurface navMeshSurface;
 
+    [Header("Enemy Spawning")]
     public Transform enemiesParent;
     private int difficulty;
     private Health playerHealth;
+    [Header("Rifts")]
+    public Rift riftPrefab;
+    public Transform riftParent;
+    public RiftTracker riftTracker;
+    private List<(RiftPoint, int)> riftValueList = new List<(RiftPoint, int)>();
+    private int riftAmountMax;
 
 
     private void Awake()
@@ -41,12 +49,14 @@ public class Generator : MonoBehaviour
             size = 4;
             rooms = tempRooms;
             difficulty = 1;
+            riftAmountMax = 3;
         }
         else
         {
             size = RunSettings.CurrentLocation.GridSize;
             rooms = RunSettings.CurrentLocation.RoomSet.Rooms;
             difficulty = RunSettings.SelectedDifficulty;
+            riftAmountMax = RunSettings.RiftAmount;
         }
 
         //pathValue = Random.Range(size, Mathf.FloorToInt(size*2.5f));
@@ -106,9 +116,19 @@ public class Generator : MonoBehaviour
 
             MovePlayer();
 
+            
             Debug.Log("Generování se podaøilo po " + (i + 1) + " pokusech.");
+            //enemies
             BuildNavMesh();
             SpawnEnemies();
+
+            //rifts
+            FillRiftList();
+            SpawnRifts();
+
+
+
+
             return;
         }
 
@@ -393,9 +413,55 @@ public class Generator : MonoBehaviour
         playerHealth.Revive();
     }
 
-    private void OnDestroy()
+    private void FillRiftList()
     {
-        if (playerHealth != null) playerHealth.OnDeath -= HandlePlayerDeath;
+        List<Room> roomList = GetComponentsInChildren<Room>().ToList();
+        foreach (Room room in roomList)
+        {
+            RiftPoint[] points = room.GetComponentsInChildren<RiftPoint>(true);
+            if (points.Length == 0) continue;
+            RiftPoint riftPoint = points[0];
+            int cellValue = room.cells.Count * room.cells.Count;
+            //chci na druhou aby vetsi mistnosti mely co nejvetsi sanci na rift
+            riftValueList.Add((riftPoint, cellValue));
+        }
+    }
+
+    private void SpawnRifts()
+    {
+        int placed = 0;
+        for (int i = 0; i < riftAmountMax; i++)
+        {
+            if (riftValueList.Count == 0)
+            {
+                Debug.LogWarning("Not enough rooms with RiftPoint for all rifts.");
+                break;
+            }
+
+
+            int maxValue = 0;
+            RiftPoint spawnPoint = riftValueList[0].Item1;
+            foreach ((RiftPoint, int) value in riftValueList)
+            {
+                maxValue += value.Item2;
+            }
+            int r = Random.Range(0, maxValue);
+
+            for (int j = 0; j < riftValueList.Count; j++)
+            {
+                r -= riftValueList[j].Item2;
+                if (r < 0)
+                {
+                    spawnPoint = riftValueList[j].Item1;
+                    riftValueList.RemoveAt(j);
+                    break;
+                }
+            }
+            Rift instance = Instantiate(riftPrefab, spawnPoint.transform.position, Quaternion.identity, riftParent);
+            instance.Init(controller, enemiesParent);
+            placed++;
+        }
+        riftTracker.SetTotal(placed);
     }
 
 
@@ -404,6 +470,14 @@ public class Generator : MonoBehaviour
 
 
 
+
+
+
+
+    private void OnDestroy()
+    {
+        if (playerHealth != null) playerHealth.OnDeath -= HandlePlayerDeath;
+    }
 
     private void Restart()
     {

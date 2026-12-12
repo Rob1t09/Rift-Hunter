@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using static UnityEngine.Rendering.DebugUI.Table;
 
 public class PlayerCombat : MonoBehaviour
 {
@@ -17,6 +16,7 @@ public class PlayerCombat : MonoBehaviour
     InputAction attackAction;
     InputAction rangedAction;
     PlayerController playerController;
+    Transform currentTarget;
 
 
     void Awake()
@@ -46,6 +46,8 @@ public class PlayerCombat : MonoBehaviour
             rangedAttackLockTimer -= Time.deltaTime;
         }
 
+        UpdateHighlight();
+
 
         if (playerController.IsDodging) return;
         if (attackAction.IsPressed() && meleeCooldownTimer <= 0 && !IsAttackLocked)
@@ -64,11 +66,34 @@ public class PlayerCombat : MonoBehaviour
         rangedAttackLockTimer = 0f;
     }
 
+    private void UpdateHighlight()
+    {
+        Transform newTarget = GetCursorTarget();
+
+        if (newTarget != currentTarget)
+        {
+            if (currentTarget != null)
+            {
+                EnemyHighlight curT = currentTarget.GetComponentInParent<EnemyHighlight>();
+                if (curT != null) curT.SetHighlighted(false);
+            }
+
+            if (newTarget != null)
+            {
+                EnemyHighlight newT = newTarget.GetComponentInParent<EnemyHighlight>();
+                if (newT != null) newT.SetHighlighted(true);
+            }
+
+
+            currentTarget = newTarget;
+        }
+    }
+
     Transform GetCursorTarget()
     {
         Vector2 mousePosition = Mouse.current.position.ReadValue();
         Ray mouseRay = Camera.main.ScreenPointToRay(mousePosition);
-        if (Physics.Raycast(mouseRay, out RaycastHit hit, 100f, enemyLayer))
+        if (Physics.SphereCast(mouseRay.origin, 0.4f, mouseRay.direction, out RaycastHit hit, 100f, enemyLayer))
         {
             return hit.collider.transform;
         }
@@ -78,6 +103,18 @@ public class PlayerCombat : MonoBehaviour
         }
     }
 
+    bool TryGetCursorPoint(float height, out Vector3 point)
+    {
+        Ray mouseRay = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
+        Plane plane = new Plane(Vector3.up, new Vector3(0f, height, 0f));
+        if (plane.Raycast(mouseRay, out float distance))
+        {
+            point = mouseRay.GetPoint(distance);
+            return true;
+        }
+        point = Vector3.zero;
+        return false;
+    }
 
     void MeleeAttack()
     {
@@ -85,7 +122,11 @@ public class PlayerCombat : MonoBehaviour
         
         meleeCooldownTimer = melee.cooldown;
         attackLockTimer = melee.attackLockTime;
-        Transform target = GetCursorTarget();
+        Transform target = currentTarget;
+
+        Vector3 chest = transform.position + Vector3.up;
+        Vector3 direction = transform.forward;
+
         if (target != null)
         {
             //delka cesty k targetu
@@ -108,6 +149,23 @@ public class PlayerCombat : MonoBehaviour
                 transform.rotation = Quaternion.LookRotation(flatDirection);
             }
         }
+        else
+        {
+            if (TryGetCursorPoint(chest.y, out Vector3 cursorPoint))
+            {
+                direction = cursorPoint - chest;
+                direction.y = 0f;
+                if (direction.sqrMagnitude > 0.01f)
+                {
+                    transform.rotation = Quaternion.LookRotation(direction);
+                }
+                else
+                {
+                    direction = transform.forward;
+                }
+            }
+        }
+
 
 
         Collider[] enemies = Physics.OverlapSphere(transform.position, melee.range + 1f, enemyLayer);
@@ -152,18 +210,37 @@ public class PlayerCombat : MonoBehaviour
         rangedAttackLockTimer = ranged.attackLockTime;
         Vector3 chest = transform.position + Vector3.up;
         Vector3 direction = transform.forward;
-        Transform target = GetCursorTarget();
+        Transform target = currentTarget;
+
         if (target != null)
         {
             Collider targetCollider = target.GetComponent<Collider>();
-            Vector3 aimPoint = targetCollider.ClosestPoint(chest);
+            Vector3 aimPoint = targetCollider.bounds.center;
+            aimPoint.y += 0.3f;
             direction = aimPoint - chest;
+
 
             Vector3 flat = direction;
             flat.y = 0f;
             if (flat.sqrMagnitude > 0.01f)
             {
                 transform.rotation = Quaternion.LookRotation(flat);
+            }
+        }
+        else
+        {
+            if (TryGetCursorPoint(chest.y, out Vector3 cursorPoint))
+            {
+                direction = cursorPoint - chest;
+                direction.y = 0f;
+                if (direction.sqrMagnitude > 0.01f)
+                {
+                    transform.rotation = Quaternion.LookRotation(direction);
+                }
+                else
+                {
+                    direction = transform.forward;
+                }
             }
         }
 

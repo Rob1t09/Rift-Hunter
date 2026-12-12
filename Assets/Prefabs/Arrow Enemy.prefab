@@ -95,7 +95,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6d5c573086e8c5438186530376efdfc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Projectile
-  lifetime: 3
+  lifetime: 5
   hurtsPlayer: 1
 --- !u!1 &8339907827889027106
 GameObject:
