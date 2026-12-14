@@ -17,4 +17,7 @@ MonoBehaviour:
   modifiers: []
   damage: 25
   range: 2
-  attackSpeed: 0.5
+  attackSpeed: 2
+  arc: 90
+  secondaryDamageMultipier: 0
+  attackLockTime: 0.1

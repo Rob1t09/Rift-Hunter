@@ -6,6 +6,7 @@ public class ManaSystem : MonoBehaviour
     public float maxMana = 100f;
     [SerializeField] private float currentMana;
     public event Action OnManaChanged;
+    public float gainMultiplier = 1f;
     public float CurrentMana => currentMana;
     public float MaxMana => maxMana;
 
@@ -17,7 +18,7 @@ public class ManaSystem : MonoBehaviour
 
     public void AddMana(float amount)
     {
-        currentMana += amount;
+        currentMana += (amount * gainMultiplier);
         if (currentMana > maxMana)
         {
             currentMana = maxMana;

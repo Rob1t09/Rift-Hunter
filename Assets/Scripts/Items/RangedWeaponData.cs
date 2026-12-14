@@ -15,4 +15,8 @@ public class RangedWeaponData : ItemData
     public int NumberOfProjectiles => numberOfProjectiles;
     [SerializeField] private float projectileSpeed;
     public float ProjectileSpeed => projectileSpeed;
+    [SerializeField] private int spreadAngle;
+    public float SpreadAngle => spreadAngle;
+    [SerializeField] private float attackLockTime;
+    public float AttackLockTime => attackLockTime;
 }

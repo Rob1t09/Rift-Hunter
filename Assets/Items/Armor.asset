@@ -18,3 +18,6 @@ MonoBehaviour:
   - stat: 0
     flat: 30
     percent: 0
+  - stat: 4
+    flat: 0
+    percent: 0.1

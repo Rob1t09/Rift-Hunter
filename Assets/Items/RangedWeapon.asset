@@ -16,7 +16,9 @@ MonoBehaviour:
   icon: {fileID: 0}
   modifiers: []
   damage: 15
-  attackSpeed: 0.6
+  attackSpeed: 1.5
   projectilePrefab: {fileID: -6592551633872816895, guid: 964ec915fd2a81a4ba59329b8a8fb079, type: 3}
   numberOfProjectiles: 3
   projectileSpeed: 12
+  spreadAngle: 15
+  attackLockTime: 0.1

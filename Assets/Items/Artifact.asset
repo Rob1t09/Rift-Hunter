@@ -17,7 +17,7 @@ MonoBehaviour:
   modifiers:
   - stat: 1
     flat: 0
-    percent: 20
+    percent: 0.2
   - stat: 3
     flat: 0
-    percent: 20
+    percent: 0.2

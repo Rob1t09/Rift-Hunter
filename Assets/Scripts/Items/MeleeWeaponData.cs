@@ -11,4 +11,11 @@ public class MeleeWeaponData : ItemData
     public float Range => range;
     [SerializeField] private float attackSpeed;
     public float AttackSpeed => attackSpeed;
+    [SerializeField] private int arc;
+    public int Arc => arc;
+    [SerializeField] private float secondaryDamageMultipier;
+    public float SecondaryDamageMultiplier => secondaryDamageMultipier;
+    [SerializeField] private float attackLockTime;
+    public float AttackLockTime => attackLockTime;
+
 }

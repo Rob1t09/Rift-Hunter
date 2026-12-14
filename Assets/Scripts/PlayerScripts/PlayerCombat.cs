@@ -3,8 +3,6 @@ using UnityEngine.InputSystem;
 
 public class PlayerCombat : MonoBehaviour
 {
-    public WeaponStatsMelee melee;
-    public WeaponStatsRanged ranged;
     public LayerMask enemyLayer;
 
     float meleeCooldownTimer;
@@ -17,6 +15,7 @@ public class PlayerCombat : MonoBehaviour
     InputAction rangedAction;
     PlayerController playerController;
     Transform currentTarget;
+    PlayerStats stats;
 
 
     void Awake()
@@ -24,6 +23,7 @@ public class PlayerCombat : MonoBehaviour
         attackAction = InputSystem.actions.FindAction("Attack");
         rangedAction = InputSystem.actions.FindAction("Ranged");
         playerController = GetComponent<PlayerController>();
+        stats = GetComponent<PlayerStats>();
     }
 
     private void Update()
@@ -50,11 +50,11 @@ public class PlayerCombat : MonoBehaviour
 
 
         if (playerController.IsDodging) return;
-        if (attackAction.IsPressed() && meleeCooldownTimer <= 0 && !IsAttackLocked)
+        if (stats.MeleeData != null && attackAction.IsPressed() && meleeCooldownTimer <= 0 && !IsAttackLocked)
         {
             MeleeAttack();
         }
-        if (rangedAction.IsPressed() && rangedCooldownTimer <= 0 && !IsAttackLocked)
+        if (stats.RangedData != null && rangedAction.IsPressed() && rangedCooldownTimer <= 0 && !IsAttackLocked)
         {
             RangedAttack();
         }
@@ -118,10 +118,11 @@ public class PlayerCombat : MonoBehaviour
 
     void MeleeAttack()
     {
+        MeleeWeaponData weapon = stats.MeleeData;
         // Implementovat melee attack logiku
-        
-        meleeCooldownTimer = melee.cooldown;
-        attackLockTimer = melee.attackLockTime;
+
+        meleeCooldownTimer = stats.MeleeCooldown;
+        attackLockTimer = weapon.AttackLockTime;
         Transform target = currentTarget;
 
         Vector3 chest = transform.position + Vector3.up;
@@ -138,7 +139,7 @@ public class PlayerCombat : MonoBehaviour
             flatDirection.y = 0f; //ignoruju y, chci jen horizontální úhel
 
             //kontrola, jestli je target v dosahu
-            if (closestToTarget.magnitude > melee.range)
+            if (closestToTarget.magnitude > weapon.Range)
             {
                 return;
             }
@@ -168,7 +169,7 @@ public class PlayerCombat : MonoBehaviour
 
 
 
-        Collider[] enemies = Physics.OverlapSphere(transform.position, melee.range + 1f, enemyLayer);
+        Collider[] enemies = Physics.OverlapSphere(transform.position, weapon.Range + 1f, enemyLayer);
         foreach (Collider enemy in enemies)
         {
             //nejbližší bod na collideru, a velký enemy nevypadne z oblouku
@@ -176,24 +177,24 @@ public class PlayerCombat : MonoBehaviour
             Vector3 directionToEnemy = closestPoint - transform.position;
             directionToEnemy.y = 0f; //ignoruju y, chci jen horizontální úhel
 
-            if (directionToEnemy.magnitude > melee.range)
+            if (directionToEnemy.magnitude > weapon.Range)
             {
                 continue; 
             }
 
             float angleToEnemy = Vector3.Angle(transform.forward, directionToEnemy);
-            if (angleToEnemy <= melee.arc / 2f)
+            if (angleToEnemy <= weapon.Arc / 2f)
             {
                 Health health = enemy.GetComponent<Health>();
                 if (health != null)
                 {
                     if (enemy.transform == target)
                     {
-                        health.TakeDamage(melee.damage);
+                        health.TakeDamage(stats.MeleeDamage);
                     }
                     else
                     {
-                        health.TakeDamage(melee.damage * melee.secondaryDamageMultiplier);
+                        health.TakeDamage(stats.MeleeDamage * weapon.SecondaryDamageMultiplier);
                     }
                 }
             }
@@ -204,10 +205,11 @@ public class PlayerCombat : MonoBehaviour
 
     void RangedAttack()
     {
+        RangedWeaponData weapon = stats.RangedData;
         // Implementovat ranged attack logiku
 
-        rangedCooldownTimer = ranged.cooldown;
-        rangedAttackLockTimer = ranged.attackLockTime;
+        rangedCooldownTimer = stats.RangedCooldown;
+        rangedAttackLockTimer = weapon.AttackLockTime;
         Vector3 chest = transform.position + Vector3.up;
         Vector3 direction = transform.forward;
         Transform target = currentTarget;
@@ -246,12 +248,12 @@ public class PlayerCombat : MonoBehaviour
 
         Vector3 spawnPoint = chest + transform.forward * 0.5f;
 
-        for (int i = 0; i < ranged.projectileAmount; i++)
+        for (int i = 0; i < weapon.NumberOfProjectiles; i++)
         {
-            float offset = (i-(ranged.projectileAmount-1) / 2f) * ranged.spreadAngle;
+            float offset = (i-(weapon.NumberOfProjectiles-1) / 2f) * weapon.SpreadAngle;
             Quaternion spreadRotation = Quaternion.AngleAxis(offset, Vector3.up) * Quaternion.LookRotation(direction);
-            GameObject projectile = Instantiate(ranged.projectilePrefab, spawnPoint, spreadRotation);
-            projectile.GetComponent<Projectile>().Init(ranged.damage, ranged.projectileSpeed);
+            Projectile projectile = Instantiate(weapon.ProjectilePrefab, spawnPoint, spreadRotation);
+            projectile.Init(stats.RangedDamage, weapon.ProjectileSpeed);
         }
     }
 }
