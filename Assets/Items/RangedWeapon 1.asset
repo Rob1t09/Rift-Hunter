@@ -10,9 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 785bc51013e27da4498a61ab2e3168fd, type: 3}
-  m_Name: RangedWeapon
+  m_Name: RangedWeapon 1
   m_EditorClassIdentifier: Assembly-CSharp::RangedWeaponData
-  displayName: 
+  id: ranged_1
+  displayName: Bow
   icon: {fileID: 0}
   modifiers: []
   damage: 15

@@ -1,0 +1,9 @@
+newmtl Rift_mid
+Kd 0.4784 0.1216 0.7216
+
+newmtl Rift_core
+Kd 0.9412 0.1020 0.7216
+Ke 0.9412 0.1020 0.7216
+
+newmtl Rift_dark
+Kd 0.0510 0.0157 0.0941

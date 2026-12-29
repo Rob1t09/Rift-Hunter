@@ -8,6 +8,7 @@ public class ItemInstance
 
     public ItemData Data { get; private set; }
     public int Level { get; private set; }
+    public bool IsNew { get; set; } //hrac na item jeste neklikl
 
     public ItemInstance(ItemData data, int level)
     {

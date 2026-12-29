@@ -14,25 +14,6 @@ public class PlayerEquipment : MonoBehaviour
     public ItemInstance Armor => armor;
     public ItemInstance[] Artifacts => artifacts;
 
-
-    [SerializeField] private MeleeWeaponData startMelee;
-    [SerializeField] private RangedWeaponData startRanged;
-    [SerializeField] private ArmorData startArmor;
-    [SerializeField] private ArtifactData[] startArtifacts;
-    [SerializeField] private int startLevel = 1;
-
-    private void Start()
-    {
-        if (startMelee != null) Equip(new ItemInstance(startMelee, startLevel));
-        if (startRanged != null) Equip(new ItemInstance(startRanged, startLevel));
-        if (startArmor != null) Equip(new ItemInstance(startArmor, startLevel));
-
-        if (startArtifacts != null) for (int i = 0; i < startArtifacts.Length; i++)
-        {
-                if (startArtifacts[i] != null) Equip(new ItemInstance(startArtifacts[i], startLevel));
-            }
-    }
-
     public bool Equip(ItemInstance item)
     {
         if (item == null || item.Data == null) return false;
@@ -67,6 +48,57 @@ public class PlayerEquipment : MonoBehaviour
         else
         {
             return false;
+        }
+
+        OnEquipmentChanged?.Invoke();
+        return true;
+    }
+
+    //artefakty maji 3 sloty, proto vraci null
+    public ItemInstance GetEquipped(ItemType type)
+    {
+        if (type == ItemType.Melee) return melee;
+        if (type == ItemType.Ranged) return ranged;
+        if (type == ItemType.Armor) return armor;
+        return null;
+    }
+
+    public bool IsEquipped(ItemInstance item)
+    {
+        return GetAllEquipped().Contains(item);
+    }
+
+    public bool HasFreeArtifactSlot()
+    {
+        foreach (ItemInstance artifact in artifacts)
+        {
+            if (artifact == null) return true;
+        }
+        return false;
+    }
+
+    public bool Unequip(ItemInstance item)
+    {
+        if (item == null || !IsEquipped(item)) return false;
+
+        if (melee == item)
+        {
+            melee = null;
+        }
+        else if (ranged == item)
+        {
+            ranged = null;
+        }
+        else if (armor == item)
+        {
+            armor = null;
+        }
+        else
+        {
+            for (int i = 0; i < artifacts.Length; i++)
+            {
+                if (artifacts[i] == item) artifacts[i] = null;
+            }
         }
 
         OnEquipmentChanged?.Invoke();

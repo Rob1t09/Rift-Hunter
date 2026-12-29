@@ -3,16 +3,28 @@ using System.Collections.Generic;
 
 public class PlayerStats : MonoBehaviour
 {
+    //odkud se stat bere a kolik prida
+    public class StatSource
+    {
+        public string name;
+        public float value;
+    }
+
     PlayerEquipment equipment;
     Health health;
     PlayerController controller;
     ManaSystem mana;
+
+    [SerializeField] private float maxDamageReduction = 0.8f; //0.8 = 80 %
 
     private int baseMaxHealth;
     private float baseMoveSpeed;
 
     public MeleeWeaponData MeleeData { get; private set; }
     public RangedWeaponData RangedData { get; private set; }
+    public PlayerEquipment Equipment => equipment;
+    public float BaseMaxHealth => baseMaxHealth;
+    public float BaseMoveSpeed => baseMoveSpeed;
     public float MeleeDamage { get; private set; }
     public float MeleeCooldown { get; private set; }
     public float RangedDamage { get; private set; }
@@ -45,7 +57,9 @@ public class PlayerStats : MonoBehaviour
     {
         float maxHealth = (baseMaxHealth + SumFlat(StatType.MaxHealth)) * (1f + SumPercent(StatType.MaxHealth));
         float moveSpeed = (baseMoveSpeed + SumFlat(StatType.MoveSpeed)) * (1f + SumPercent(StatType.MoveSpeed));
-        float damageDivisor = 1f + SumPercent(StatType.DamageReduction);
+        //12 % reduction = hrac dostane 88 % damage
+        float damageReduction = Mathf.Min(SumPercent(StatType.DamageReduction), maxDamageReduction);
+        float damageDivisor = 1f / (1f - damageReduction);
         ManaGainMultiplier = 1f + SumPercent(StatType.ManaGain);
         if (equipment.Melee != null)
         {
@@ -120,6 +134,46 @@ public class PlayerStats : MonoBehaviour
             }
         }
         return percent;
+    }
+
+    //vsechny nasazene itemy, ktere pridavaji tenhle stat
+    public List<StatSource> GetSources(StatType stat, bool isPercent)
+    {
+        List<StatSource> sources = new List<StatSource>();
+        foreach (ItemInstance item in equipment.GetAllEquipped())
+        {
+            float value = 0f;
+            foreach (StatModifier modifier in item.Data.Modifiers)
+            {
+                if (modifier.Stat != stat) continue;
+
+                if (isPercent)
+                {
+                    value += item.GetPercent(modifier);
+                }
+                else
+                {
+                    value += item.GetFlat(modifier);
+                }
+            }
+
+            if (value != 0f) AddSource(sources, GetItemName(item), value);
+        }
+        return sources;
+    }
+
+    public void AddSource(List<StatSource> sources, string sourceName, float value)
+    {
+        StatSource source = new StatSource();
+        source.name = sourceName;
+        source.value = value;
+        sources.Add(source);
+    }
+
+    public string GetItemName(ItemInstance item)
+    {
+        if (string.IsNullOrEmpty(item.Data.DisplayName)) return item.Data.name;
+        return item.Data.DisplayName;
     }
 
 
