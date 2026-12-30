@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RangedWeaponData
   id: ranged_1
   displayName: Bow
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: df89dc1a51f355c4c958621b3d0f77aa, type: 3}
   modifiers: []
   damage: 15
   attackSpeed: 1.5
@@ -23,3 +23,5 @@ MonoBehaviour:
   projectileSpeed: 12
   spreadAngle: 15
   attackLockTime: 0.1
+  bowModel: 1
+  bowColor: 1

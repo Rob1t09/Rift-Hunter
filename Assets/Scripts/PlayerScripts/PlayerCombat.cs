@@ -135,19 +135,8 @@ public class PlayerCombat : MonoBehaviour
 
         if (target != null)
         {
-            //delka cesty k targetu
-            Collider targetCollider = target.GetComponent<Collider>();
-            Vector3 closest = targetCollider.ClosestPoint(transform.position);
-            Vector3 closestToTarget = closest - transform.position;
-            closestToTarget.y = 0f; //ignoruju y, chci jen horizontální úhel
             Vector3 flatDirection = target.position - transform.position;
             flatDirection.y = 0f; //ignoruju y, chci jen horizontální úhel
-
-            //kontrola, jestli je target v dosahu
-            if (closestToTarget.magnitude > weapon.Range)
-            {
-                return;
-            }
 
             //otoèení na primary target
             if (flatDirection.sqrMagnitude > 0.01f)

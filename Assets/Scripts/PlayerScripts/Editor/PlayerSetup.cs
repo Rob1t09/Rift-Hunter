@@ -103,7 +103,7 @@ public static class PlayerSetup
         }
 
         AssetDatabase.Refresh();
-        AnimationClip idle = GetClip("Idle", true);
+        AnimationClip idle = GetClip("Idle", true, 0, 0, true); //v animaci stoji bokem, srovna se dopredu
         AnimationClip run = GetClip("Run Forward", true);
         AnimationClip dodge = GetClip("Stand To Roll", false, 24, 52); //jen samotny kotoul
         AnimationClip melee = GetClip("Standing Melee Attack", false, 23, 40); //jen samotny svih
@@ -134,7 +134,7 @@ public static class PlayerSetup
     }
 
     //lastFrame 0 = cela animace
-    private static AnimationClip GetClip(string fileName, bool loop, int firstFrame = 0, int lastFrame = 0)
+    private static AnimationClip GetClip(string fileName, bool loop, int firstFrame = 0, int lastFrame = 0, bool faceForward = false)
     {
         string path = AnimationFolder + fileName + ".fbx";
         ModelImporter importer = AssetImporter.GetAtPath(path) as ModelImporter;
@@ -164,7 +164,8 @@ public static class PlayerSetup
         bool isWhole = lastFrame == 0;
         ModelImporterClipAnimation[] current = importer.clipAnimations;
         bool isLengthWrong = isWhole && current.Length > 0 && !Mathf.Approximately(current[0].lastFrame, source[0].lastFrame);
-        if (isNew || current.Length == 0 || isLengthWrong)
+        bool isRotationWrong = current.Length > 0 && current[0].keepOriginalOrientation == faceForward;
+        if (isNew || current.Length == 0 || isLengthWrong || isRotationWrong)
         {
             ModelImporterClipAnimation clip = source[0];
             clip.name = fileName;
@@ -177,7 +178,7 @@ public static class PlayerSetup
 
             //otoceni a vyska zustanou v animaci, posun do stran ne
             clip.lockRootRotation = true;
-            clip.keepOriginalOrientation = true;
+            clip.keepOriginalOrientation = !faceForward;
             clip.lockRootHeightY = true;
             clip.keepOriginalPositionY = true;
             clip.lockRootPositionXZ = false;

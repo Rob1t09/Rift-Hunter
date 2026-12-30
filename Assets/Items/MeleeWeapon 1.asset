@@ -14,11 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MeleeWeaponData
   id: melee_1
   displayName: Sword
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5559c05e20f6213468f77aff4e55797d, type: 3}
   modifiers: []
   damage: 25
   range: 2
   attackSpeed: 2
-  arc: 90
-  secondaryDamageMultipier: 0
+  arc: 120
+  secondaryDamageMultipier: 0.8
   attackLockTime: 0.1
+  weaponType: 0
+  weaponModel: 1
+  weaponColor: 1

@@ -19,4 +19,12 @@ public class RangedWeaponData : ItemData
     public float SpreadAngle => spreadAngle;
     [SerializeField] private float attackLockTime;
     public float AttackLockTime => attackLockTime;
+
+    [Header("Vzhled v ruce")]
+    [SerializeField] [Range(1, 3)] private int bowModel = 1;
+    public int BowModel => bowModel;
+    [SerializeField] [Range(1, 3)] private int bowColor = 1;
+
+    //stejne se jmenuje prefab i obrazek
+    public string ModelName => $"FREE GREAT BOW {bowModel} COLOR {bowColor}";
 }
