@@ -11,6 +11,10 @@ public class PlayerCombat : MonoBehaviour
     float rangedAttackLockTimer;
     public bool IsAttackLocked => attackLockTimer > 0f || rangedAttackLockTimer > 0f;
 
+    //pro animace
+    public event System.Action OnMeleeAttack;
+    public event System.Action OnRangedAttack;
+
     InputAction attackAction;
     InputAction rangedAction;
     PlayerController playerController;
@@ -123,6 +127,7 @@ public class PlayerCombat : MonoBehaviour
 
         meleeCooldownTimer = stats.MeleeCooldown;
         attackLockTimer = weapon.AttackLockTime;
+        OnMeleeAttack?.Invoke();
         Transform target = currentTarget;
 
         Vector3 chest = transform.position + Vector3.up;
@@ -210,6 +215,7 @@ public class PlayerCombat : MonoBehaviour
 
         rangedCooldownTimer = stats.RangedCooldown;
         rangedAttackLockTimer = weapon.AttackLockTime;
+        OnRangedAttack?.Invoke();
         Vector3 chest = transform.position + Vector3.up;
         Vector3 direction = transform.forward;
         Transform target = currentTarget;

@@ -9,7 +9,7 @@ using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
 
 //vytvori inventar ve scene DungeonMap, nebo doplni co v nem chybi
-//spousti se v menu: Tools -> Inventory -> Vytvorit inventar
+//spousti se v menu: Tools -> Inventory -> Nastavit inventar
 //bezi jen v editoru, do hry se nedostane
 public static class InventorySetup
 {
@@ -19,6 +19,7 @@ public static class InventorySetup
     private const string RowPath = "Assets/Prefabs/UI/StatRow.prefab";
     private const string TexturePath = "Assets/Sprites/UI/Inventory/PlayerView.renderTexture";
     private const string CanvasName = "InventoryCanvas";
+    private const string ArmorIconFolder = "Assets/Sprites/UI/Inventory/Armor/";
     private const string CameraName = "InventoryCamera";
 
     private static readonly string[] TypeNames = { "TypeMelee", "TypeRanged", "TypeArmor", "TypeArtifact" };
@@ -35,7 +36,7 @@ public static class InventorySetup
     private static readonly Color LineColor = new Color32(51, 38, 79, 255);
 
     //kdyz inventar neni, vytvori ho, kdyz uz je, jen doplni co chybi
-    [MenuItem("Tools/Inventory/Vytvorit inventar")]
+    [MenuItem("Tools/Inventory/Nastavit inventar")]
     public static void Create()
     {
         if (EditorApplication.isPlaying)
@@ -84,10 +85,50 @@ public static class InventorySetup
         SetField(detail, "inventory", inventory);
         AddSellButton(detail);
         AddPlayerStats(ui, detail, equipment.gameObject);
+        AddArmorIcons();
 
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
         Debug.Log("Inventar je hotovy. Uloz scenu (Ctrl+S).");
+    }
+
+    //doplni armorum obrazek podle setu a barvy, vlastni obrazky necha byt
+    private static void AddArmorIcons()
+    {
+        AssetDatabase.Refresh();
+        foreach (string guid in AssetDatabase.FindAssets("t:ArmorData"))
+        {
+            ArmorData armor = AssetDatabase.LoadAssetAtPath<ArmorData>(AssetDatabase.GUIDToAssetPath(guid));
+            if (armor.Icon != null && !AssetDatabase.GetAssetPath(armor.Icon).StartsWith(ArmorIconFolder)) continue;
+
+            Sprite icon = GetArmorIcon("Armor " + armor.ArmorSet + " Color " + armor.ArmorColor);
+            if (icon == null || icon == armor.Icon) continue;
+
+            SetField(armor, "icon", icon);
+            EditorUtility.SetDirty(armor);
+            Debug.Log("Obrazek nastaven: " + armor.name);
+        }
+    }
+
+    private static Sprite GetArmorIcon(string name)
+    {
+        string path = ArmorIconFolder + name + ".png";
+        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (importer == null)
+        {
+            Debug.LogError("Chybi obrazek: " + path);
+            return null;
+        }
+
+        if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single || !importer.mipmapEnabled)
+        {
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = true; //ve slotu je obrazek mnohem mensi
+            importer.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
     private static void AddSellButton(ItemDetailUI detail)
